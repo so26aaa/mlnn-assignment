@@ -19,6 +19,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+# Ensure required packages are available if run outside pre-configured environments
+try:
+    import xgboost
+except ImportError:
+    import subprocess, sys
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "xgboost", "openpyxl"])
+
 from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
@@ -32,7 +39,7 @@ from sklearn.metrics import (
 )
 from xgboost import XGBClassifier
 
-file_path = "/content/sample_data/MLNN_assignment_data_2026A.xlsx"
+file_path = "MLNN_assignment_data_2026A.xlsx"
 
 # Loading Excel file using the specified sheet and header row
 df = pd.read_excel(file_path, sheet_name="Data", header=1)
