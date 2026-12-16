@@ -22,6 +22,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 import warnings
+# Ensure required packages are available if run outside pre-configured environments
+try:
+    import xgboost
+except ImportError:
+    import subprocess, sys
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "xgboost", "openpyxl"])
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, f1_score,
                              precision_score, recall_score, roc_auc_score)
@@ -344,7 +350,7 @@ def main(input_path: str, output_path: str, log_path: str) -> None:
     log.info(f"Log written to '{log_path}'")
 
 
-main("/content/sample_data/MLNN_assignment_data_2026A.xlsx", "cleaned_data.csv", "cleaning_log.txt")
+main("MLNN_assignment_data_2026A.xlsx", "cleaned_data.csv", "cleaning_log.txt")
 
 # EDA plots and summary statistics for cleaned_data.csv.
 # Generated with Claude; argparse removed for Colab.
