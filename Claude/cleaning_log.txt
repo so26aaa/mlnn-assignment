@@ -1,0 +1,214 @@
+
+======================================================================
+1. LOAD
+======================================================================
+Loaded '/content/sample_data/MLNN_assignment_data_2026A.xlsx' sheet 'Data': 776 rows x 9 columns
+Raw column names: 'Pregnancies ', 'glucose_level (mg/dL)', 'Blood Pressure', 'SKIN_THICKNESS', 'Insulin (mu U/ml)', 'BMI', 'Diabetes_Pedigree_Func', ' Age ', 'Outcome / Target'
+
+======================================================================
+2. STANDARDISE COLUMN NAMES
+======================================================================
+  'Pregnancies '                           -> Pregnancies
+  'glucose_level (mg/dL)'                  -> Glucose
+  'Blood Pressure'                         -> BloodPressure
+  'SKIN_THICKNESS'                         -> SkinThickness
+  'Insulin (mu U/ml)'                      -> Insulin
+  'BMI'                                    -> BMI
+  'Diabetes_Pedigree_Func'                 -> DiabetesPedigreeFunction
+  ' Age '                                  -> Age
+  'Outcome / Target'                       -> Outcome
+
+Raw dtypes (all 'object' because we read everything as-is):
+Pregnancies                 object
+Glucose                     object
+BloodPressure               object
+SkinThickness               object
+Insulin                     object
+BMI                         object
+DiabetesPedigreeFunction    object
+Age                         object
+Outcome                     object
+
+Raw target value counts (incl. NaN):
+Outcome
+0           292
+1           158
+0            69
+ false       43
+1            37
+Negative     37
+Neg          34
+No           30
+Yes          25
+ true        18
+Pos          17
+Positive     16
+
+Completely empty rows dropped: 0 (rows 776 -> 776)
+
+======================================================================
+3. SENTINEL STRINGS -> NaN
+======================================================================
+Sentinels converted per column:
+Pregnancies                 25
+Glucose                     19
+BloodPressure               13
+SkinThickness                0
+Insulin                      0
+BMI                         21
+DiabetesPedigreeFunction     0
+Age                          0
+Outcome                      0
+After step 3: rows = 776
+NaN per column:
+Pregnancies                 25
+Glucose                     34
+BloodPressure               30
+SkinThickness                0
+Insulin                     47
+BMI                         21
+DiabetesPedigreeFunction     0
+Age                          0
+Outcome                      0
+
+======================================================================
+4. COERCE FEATURE COLUMNS TO FLOAT
+======================================================================
+  Pregnancies                text cells cleaned:   43 | unparseable -> NaN:   0 | e.g. ['"2"', '"9"', '"7"', '"3"']
+  Glucose                    text cells cleaned:   66 | unparseable -> NaN:   0 | e.g. ['116 mg/dL', '78 mg/dL', '115 mg/dL', '125 mg/dL']
+  BloodPressure              text cells cleaned:   67 | unparseable -> NaN:   0 | e.g. ['74 mmHg', '70 mmHg', '84 mmHg', '50 mmHg']
+  SkinThickness              text cells cleaned:    0 | unparseable -> NaN:   0 | e.g. []
+  Insulin                    text cells cleaned:   16 | unparseable -> NaN:  16 | e.g. ['zero']
+  BMI                        text cells cleaned:   85 | unparseable -> NaN:   0 | e.g. ['28.1 kg/m2', '43,1', '35,3', '39.3 kg/m2']
+  DiabetesPedigreeFunction   text cells cleaned:  119 | unparseable -> NaN:   0 | e.g. ['"0.627"', '0,351', '0,232', '"0.665"']
+  Age                        text cells cleaned:    0 | unparseable -> NaN:   0 | e.g. []
+
+Dtypes after coercion:
+Pregnancies                 float64
+Glucose                     float64
+BloodPressure               float64
+SkinThickness               float64
+Insulin                     float64
+BMI                         float64
+DiabetesPedigreeFunction    float64
+Age                         float64
+Outcome                      object
+
+======================================================================
+5. NUMERIC SENTINEL -999 -> NaN
+======================================================================
+  Pregnancies                -999 values -> NaN: 0
+  Glucose                    -999 values -> NaN: 0
+  BloodPressure              -999 values -> NaN: 0
+  SkinThickness              -999 values -> NaN: 0
+  Insulin                    -999 values -> NaN: 0
+  BMI                        -999 values -> NaN: 0
+  DiabetesPedigreeFunction   -999 values -> NaN: 0
+  Age                        -999 values -> NaN: 0
+After step 5: rows = 776
+NaN per column:
+Pregnancies                 25
+Glucose                     34
+BloodPressure               30
+SkinThickness                0
+Insulin                     63
+BMI                         21
+DiabetesPedigreeFunction     0
+Age                          0
+Outcome                      0
+
+======================================================================
+6. ENCODE TARGET TO 0/1
+======================================================================
+Encoded target value counts (incl. NaN):
+Outcome
+0.0    505
+1.0    271
+Rows dropped for missing/unrecognised target: 0 (rows 776 -> 776)
+
+======================================================================
+7. ZEROS -> NaN (Glucose, BloodPressure, SkinThickness, Insulin, BMI)
+======================================================================
+  Glucose                    zeros -> NaN: 5
+  BloodPressure              zeros -> NaN: 33
+  SkinThickness              zeros -> NaN: 230
+  Insulin                    zeros -> NaN: 353
+  BMI                        zeros -> NaN: 10
+After step 7: rows = 776
+NaN per column:
+Pregnancies                  25
+Glucose                      39
+BloodPressure                63
+SkinThickness               230
+Insulin                     416
+BMI                          31
+DiabetesPedigreeFunction      0
+Age                           0
+Outcome                       0
+
+======================================================================
+8. DROP EXACT DUPLICATES
+======================================================================
+Duplicate rows found and removed: 8 (rows 776 -> 768)
+
+======================================================================
+9. FIX NEGATIVE AGE (strategy: abs)
+======================================================================
+Negative Age values found: 1
+  values: [-25.0]
+Age range now: 21.0 - 500.0
+
+======================================================================
+10. MEDIAN IMPUTATION
+======================================================================
+Before imputation: rows = 768
+NaN per column:
+Pregnancies                  25
+Glucose                      39
+BloodPressure                63
+SkinThickness               227
+Insulin                     410
+BMI                          30
+DiabetesPedigreeFunction      0
+Age                           0
+Outcome                       0
+Medians used:
+Pregnancies                   3.000
+Glucose                     117.000
+BloodPressure                72.000
+SkinThickness                29.000
+Insulin                     126.000
+BMI                          32.250
+DiabetesPedigreeFunction      0.372
+Age                          29.000
+After imputation: rows = 768
+NaN per column:
+Pregnancies                 0
+Glucose                     0
+BloodPressure               0
+SkinThickness               0
+Insulin                     0
+BMI                         0
+DiabetesPedigreeFunction    0
+Age                         0
+Outcome                     0
+
+======================================================================
+11. FINAL CHECKS & SAVE
+======================================================================
+Saved 'cleaned_data.csv': 768 rows x 9 columns
+Final dtypes:
+Pregnancies                 float64
+Glucose                     float64
+BloodPressure               float64
+SkinThickness               float64
+Insulin                     float64
+BMI                         float64
+DiabetesPedigreeFunction    float64
+Age                         float64
+Outcome                       int64
+
+Final class balance:
+  class 0:   500  (65.1%)
+  class 1:   268  (34.9%)
+Log written to 'cleaning_log.txt'
